@@ -1,0 +1,13 @@
+node_modules
+dist
+*.local
+.DS_Store
+
+# LinkedIn data exports carry personal data; keep them out of git
+linkedin-export*/
+Basic_LinkedInDataExport*
+Complete_LinkedInDataExport*
+*.zip
+
+# local editor/agent config
+.claude/

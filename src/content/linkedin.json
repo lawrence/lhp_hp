@@ -1,0 +1,64 @@
+{
+  "importedAt": "2026-12-01T10:35:34.909Z",
+  "source": "linkedin.com/in/lawrence-park/details/experience (copied from the signed-in profile page)",
+  "profile": {
+    "headline": "Software Engineer at LiveIntent",
+    "summary": "As a person passionate in what makes the definition of a \"home,\" one of my personal biggest goals when creating anything is to make sure that the user experiences comfort, familiarity, and ease; exactly like what a \"home\" should feel like.  Although, there might be only aesthetic principles at mind in reading so far, a home should feel efficient, so that the user draws in trust and comfort. This means that not only there is a big emphasis on front end development, but just as a large willingness and eagerness for the best back end development as well.  The term \"home\" is not a concrete definition as this term means something different to everyone personally. My objective is not only the application of applying home in whatever I build, but also learn what home means to other people. Thus, this creates an open, dynamic, and diverse palate of what a home means in the digital age, where people may feel overwhelmed at massive amounts of information, which they may feel homeless.  If whatever you build does not seem like home, how will people use something that is not inviting to begin with?",
+    "geo": "New York City Metropolitan Area"
+  },
+  "positions": [
+    {
+      "company": "LiveIntent, a Zeta Global Company",
+      "title": "Software Engineer",
+      "description": "",
+      "location": "New York City Metropolitan Area",
+      "start": "2022-01",
+      "end": null
+    },
+    {
+      "company": "Hearst Digital Media",
+      "title": "Software Engineer",
+      "description": "Software engineer on Hearst's Monetization Ads Product team that oversaw both GDPR/CCPA digital ads regulations and monetization (ads and subscription) of digital based publications. Some of my responsibilities include:\n• Collaborated with other Hearst team owned services such as Hearst's API service, front end React engine, and CMS to deploy new products like CMS sponsorship functionalities, front end placements, AMP ad/privacy flows, and privacy integrations\n• Reduced data redundancy and runtime from hours to minutes on third party data pipelines using PHP, MySQL, and AWS to build ads based datastores for data scientists\n• Implemented first & third-party features and optimizations in self hosted ES6 ad stack which powers ads, marketing, and privacy features across Hearst's 100+ digital brands\n• Optimized rules with stakeholders to increase revenue and availability on Digital Media's ad inventory prioritization and monitoring using in-house PHP framework, AdManager, JS, and MySQL hosted on AWS\n\nKey Items Used: PHP, Javascript, ES6, Git/Github, Yii2, Docker, AWS EC2/S3/RDS/Route53, HTML, CSS/SCSS, SQL (MySQL/Postgres), Twig, Python, Google AdManager/Analytics/Optimize, Flask, Ensighten, Django, Jira, TravisCI, Eslint, Codeception, CI/CD, and Jira",
+      "location": "New York City Metropolitan Area",
+      "start": "2018-06",
+      "end": "2021-12"
+    },
+    {
+      "company": "Rutgers University",
+      "title": "Independent Researcher",
+      "description": "Under Professor Desheng Zhang and Assistant Zhihan Feng, the following was worked on:\n• Developed and deployed mapbR (http://mapbr.lare.me); simple site to display Mapbox developed maps\n• Researched various location based data that pertained to heavy traffic in daily activities\n• Organized several location datasets using Python scripts and MapBox\n• Gave an introduction lecture/overview of MapBox to graduate seminar\n\nKey Items Used: Python, Javascript, MapBox, HTML5, CSS3, Bootstrap",
+      "location": "New Brunswick, New Jersey",
+      "start": "2017-01",
+      "end": "2017-05"
+    },
+    {
+      "company": "NYC Housing Recovery Operations IT",
+      "title": "DevOps Engineer",
+      "description": "Became a member of the HRO IT Development Operations team that spearheads most of the critical applications running through NYC Mayor's Office of Housing Recovery Operations department of 200+ users that serve the thousands of households in need of Hurricane Sandy Relief Funds.",
+      "location": "New York City Metropolitan Area",
+      "start": "2015-09",
+      "end": "2017-01"
+    },
+    {
+      "company": "NYC Housing Recovery Operations IT",
+      "title": "IT Developer Internship",
+      "description": "Assisted to short & long term projects at NYC Mayor's Office of HRO IT which provides, organizes, and manages technological solutions & infrastructure to the employees (200+) that serve clients of thousands of households who are in need of Hurricane Sandy relief funds.",
+      "location": "New York City Metropolitan Area",
+      "start": "2015-05",
+      "end": "2015-08"
+    },
+    {
+      "company": "Rutgers HackRSpace",
+      "title": "Assistant",
+      "description": "Set up and maintained a small network of machines running Windows, CentOS, and Ubuntu operating systems for independent research use of various new technologies.",
+      "location": "Piscataway",
+      "start": "2012-09",
+      "end": "2014-09"
+    }
+  ],
+  "education": [],
+  "certifications": [],
+  "languages": [],
+  "skills": [],
+  "projects": []
+}
