@@ -132,6 +132,15 @@ export const experience: ExperienceEntry[] = [
 
 export const projects: Project[] = [
   {
+    id: "mapbr2",
+    title: "mapbR 2",
+    summary:
+      "A rebuild of mapbR that pins time-stamped points on a street atlas and plays the day minute by minute. Bring a CSV or Mapbox tileset, or watch 1.38M NYPD complaints.",
+    tags: ["TypeScript", "React", "MapLibre GL", "shadcn/ui"],
+    href: "https://mapbr2.lare.me",
+    thumbSeed: 13,
+  },
+  {
     id: "mapbr",
     title: "mapbR",
     summary: "Turns a Mapbox-made map into a shareable, mobile-friendly page, with a slider that filters the data by time split.",
