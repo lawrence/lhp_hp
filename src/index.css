@@ -340,6 +340,75 @@
     padding-right: max(30px, calc(50% - 420px));
   }
 
+  /*
+    The photo from about in its own small window, over about but offset so about still shows. It stays
+    laid out while hidden, so the zoom can be aimed at the thumbnail before it's ever shown (see
+    PhotoWindow.tsx). Zoom lengths match ZOOM_IN_MS and ZOOM_OUT_MS there.
+  */
+  .win.photo {
+    inset: auto;
+    /* on phones, below the thumbnail so you can still see where it came from */
+    top: 160px;
+    right: 12px;
+    z-index: 2;
+    width: min(320px, calc(100% - 48px));
+  }
+  .win.photo.parked {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .win.photo .win-body {
+    flex: none;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #292929;
+  }
+  .win.photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .win.photo.zoom-in {
+    animation: photo-zoom-in 0.34s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  }
+  .win.photo.zoom-out {
+    pointer-events: none;
+    animation: photo-zoom-out 0.26s cubic-bezier(0.4, 0, 0.7, 0.4) forwards;
+  }
+  .win.photo.fs {
+    inset: 0;
+    width: auto;
+    z-index: 100;
+  }
+  .win.photo.fs .win-body {
+    flex: 1 1 auto;
+    aspect-ratio: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #262626;
+  }
+  .win.photo.fs img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+  }
+  /* a window with another one open in front of it goes gray in the lights, like a Mac's background windows */
+  .win.behind .lights:not(:hover):not(:focus-within) .dot {
+    background: #4b4b4b;
+  }
+  @media (min-width: 1024px) {
+    .win.photo {
+      top: 56px;
+      right: 28px;
+    }
+  }
+
   /* macOS window buttons in Vice colors: gray in background windows, glyphs on hover, darker while pressed */
   .lights {
     display: inline-flex;
@@ -649,46 +718,6 @@
     color: var(--faint);
     pointer-events: none;
   }
-  .dock-resume {
-    position: relative;
-    margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    height: 18px;
-    padding: 0 6px 0 8px;
-    border: 1px solid rgb(135 255 255 / 0.4);
-    border-radius: 5px;
-    font-size: 11.5px;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--vice-cyan);
-    text-decoration: none;
-    transition:
-      border-color 0.2s ease,
-      background-color 0.2s ease;
-  }
-  /* the whole height of the title bar is the target */
-  .dock-resume::before {
-    content: "";
-    position: absolute;
-    inset: -3px -6px;
-  }
-  .dock-resume svg {
-    width: 11px;
-    height: 11px;
-    transition: translate 0.2s ease;
-  }
-  .dock-resume:hover {
-    border-color: var(--vice-cyan);
-    background: rgb(135 255 255 / 0.08);
-  }
-  .dock-resume:hover svg {
-    translate: 1px -1px;
-  }
-  .dock-resume:focus-visible {
-    outline-offset: 1px;
-  }
   .dock-row {
     display: flex;
     align-items: center;
@@ -757,10 +786,6 @@
       line-height: 26px;
       font-size: 11.5px;
     }
-    .dock-resume {
-      height: 19px;
-      font-size: 12px;
-    }
     .dock-prompt {
       margin-right: 4px;
       font-size: 13.5px;
@@ -790,6 +815,10 @@
     inset: 0;
     border-radius: 10px;
   }
+  /* the other experience rows are padded to the dashed box's size, so the plate covers exactly that box */
+  .entry-plate[data-fill]::before {
+    inset: -1.5px;
+  }
   .entry-plate[data-boxed]:hover::before,
   .entry-plate[data-boxed]:has(:focus-visible)::before {
     border-color: transparent;
@@ -804,10 +833,14 @@
     .entry-plate::before {
       inset: -16px -20px;
     }
-    /* experience rows are padded to the dashed box's size, so the plate covers exactly that box */
-    .entry-plate[data-fill]::before {
-      inset: -1.5px;
-      border-radius: 12px;
+  }
+  /* experience rows light up under any pointer that can hover, whatever the window width */
+  @media (hover: hover) {
+    .entry-plate:is([data-fill], [data-boxed]):hover::before {
+      background: var(--raise);
+    }
+    .entry-plate[data-fill]:hover::before {
+      border-color: #4f4f4f;
     }
   }
   @media (hover: hover) and (min-width: 1024px) {
@@ -830,6 +863,8 @@
     .win.genie-in,
     .win.closing,
     .win.fs,
+    .win.photo.zoom-in,
+    .win.photo.zoom-out,
     .dock-btn.bounce {
       animation: none;
     }
@@ -915,6 +950,19 @@
 @keyframes win-close {
   to {
     transform: scale(0.9);
+    opacity: 0;
+  }
+}
+/* the photo window grows out of the thumbnail in about and shrinks back into it */
+@keyframes photo-zoom-in {
+  from {
+    transform: translate(var(--zx, 0px), var(--zy, 0px)) scale(var(--zs, 0.35));
+    opacity: 0.2;
+  }
+}
+@keyframes photo-zoom-out {
+  to {
+    transform: translate(var(--zx, 0px), var(--zy, 0px)) scale(var(--zs, 0.35));
     opacity: 0;
   }
 }

@@ -166,6 +166,8 @@ export function useDesktop(ids: readonly WindowId[], home: WindowId) {
     isClosed: (id: WindowId) => !!state.closed[id],
     isBouncing: (id: WindowId) => state.bounce === id,
     isFullscreen: (id: WindowId) => state.fullscreen === id,
+    /** On its way down into the footer or closing. */
+    isLeaving: (id: WindowId) => state.leaving === id || state.closing === id,
     anyShown: ids.some(shown),
     windowClass: (id: WindowId) =>
       cn(

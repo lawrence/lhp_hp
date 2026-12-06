@@ -46,6 +46,17 @@ export const dock = {
   empty: "(all tucked away. pick a window below.)",
 }
 
+/**
+ * The photo at the top of about, cropped to the head and the top of the sweater. Clicking it opens
+ * `full`, a wider crop, in its own window named after `file`.
+ */
+export const portrait = {
+  src: "/assets/lawrence.jpg",
+  full: "/assets/lawrence-full.jpg",
+  file: "lawrence.jpg",
+  alt: "Lawrence Park",
+}
+
 // DRAFT: the opening is Lawrence's own idea from his LinkedIn summary; the rest is LinkedIn and résumé facts.
 export const about: Segment[][] = [
   [

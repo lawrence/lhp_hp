@@ -3,7 +3,7 @@ import { m, useScroll, useSpring } from "motion/react"
 import { ArrowUpRight, ChevronRight } from "lucide-react"
 import { TechPills } from "@/components/TechPills"
 import { Badge } from "@/components/ui/badge"
-import { describeRange, experienceEntries, formatRange, links } from "@/content"
+import { describeRange, experienceEntries, formatDuration, formatRange, links } from "@/content"
 import type { ExperienceEntry } from "@/content/types"
 import { cn } from "@/lib/utils"
 
@@ -16,7 +16,7 @@ export function Experience({ scrollRef }: { scrollRef?: RefObject<HTMLDivElement
 
   return (
     <>
-      <ol ref={listRef} className="relative grid gap-9 pl-[30px] lg:gap-3">
+      <ol ref={listRef} className="relative grid gap-3 pl-[30px]">
         <span aria-hidden="true" className="absolute top-2.5 bottom-2.5 left-[5px] w-0.5 rounded-full bg-line" />
         <m.span
           aria-hidden="true"
@@ -44,51 +44,52 @@ export function Experience({ scrollRef }: { scrollRef?: RefObject<HTMLDivElement
   )
 }
 
-function Node({ dashed = false, boxed = false }: { dashed?: boolean; boxed?: boolean }) {
+function Node({ dashed = false }: { dashed?: boolean }) {
   return (
     <span
       aria-hidden="true"
       className={
         dashed
           ? "absolute top-[21px] -left-8 size-3 rounded-full border-2 border-dashed border-vice-lav bg-background"
-          : cn(
-              "absolute size-3 rounded-full border-2 border-vice-pink bg-background transition-[background-color,scale] duration-200 lg:group-hover:scale-115 lg:group-hover:bg-vice-pink",
-              // inside a box (dashed, or the plain one every row gets on desktop) the node sits past its border and padding
-              boxed ? "top-[21px] -left-[31.5px]" : "top-[3px] -left-[30px] lg:top-[21px] lg:-left-[31.5px]",
-            )
+          : // every row is boxed, so the node sits past the box's border and padding, on the timeline
+            "absolute top-[21px] -left-[31.5px] size-3 rounded-full border-2 border-vice-pink bg-background transition-[background-color,scale] duration-200 group-hover:scale-115 group-hover:bg-vice-pink"
       }
     />
   )
 }
 
 function Row({ entry: e }: { entry: ExperienceEntry }) {
-  // The role you're in now sits in a dashed box, the same frame as a draft row. On desktop every other
-  // row gets the same box, unseen until hover, so the highlight matches it and keeps clear of the timeline.
+  // The role you're in now sits in a dashed box, the same frame as a draft row. Every other row gets the
+  // same box, unseen until hover, so the highlight lines up with it and keeps clear of the timeline.
   const current = e.end === null
   return (
     <li
       data-boxed={current ? "" : undefined}
       data-fill={current ? undefined : ""}
       className={cn(
-        "group entry-plate relative grid gap-1.5",
+        "group entry-plate relative grid gap-1.5 rounded-xl border-[1.5px] px-5 py-[18px]",
         current
-          ? "rounded-xl border-[1.5px] border-dashed border-vice-gutter px-5 py-[18px] transition-colors duration-200 lg:hover:border-dim"
-          : "lg:rounded-xl lg:border-[1.5px] lg:border-transparent lg:px-5 lg:py-[18px]",
+          ? "border-dashed border-vice-gutter transition-colors duration-200 hover:border-dim"
+          : "border-transparent",
       )}
     >
-      <Node boxed={current} />
+      <Node />
       <p className="text-xs font-bold tracking-[0.06em] text-vice-mint tabular-nums">
-        <span aria-hidden="true">{formatRange(e)}</span>
-        <span className="sr-only">{describeRange(e)}</span>
+        <span aria-hidden="true">
+          {formatRange(e)} <span className="font-semibold text-dim">({formatDuration(e)})</span>
+        </span>
+        <span className="sr-only">
+          {describeRange(e)}, {formatDuration(e)}
+        </span>
       </p>
       <h3 className="flex items-baseline gap-1.5 leading-snug">
         <ChevronRight
           aria-hidden="true"
           strokeWidth={3}
-          className="size-3.5 shrink-0 translate-y-0.5 text-vice-pink transition-transform duration-300 ease-out lg:group-hover:translate-x-[3px]"
+          className="size-3.5 shrink-0 translate-y-0.5 text-vice-pink transition-transform duration-300 ease-out group-hover:translate-x-[3px]"
         />
         <span className="grid gap-0.5">
-          <span className="text-base font-semibold text-foreground transition-colors duration-200 lg:group-hover:text-vice-pink">
+          <span className="text-base font-semibold text-foreground transition-colors duration-200 group-hover:text-vice-pink">
             {e.title}
           </span>
           <span className="sr-only">, </span>
@@ -99,13 +100,13 @@ function Row({ entry: e }: { entry: ExperienceEntry }) {
                 href={e.href}
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-baseline gap-1 after:absolute after:-inset-3 lg:after:inset-0"
+                className="inline-flex items-baseline gap-1 after:absolute after:inset-0"
               >
                 {e.company}
                 <ArrowUpRight
                   aria-hidden="true"
                   strokeWidth={2.25}
-                  className="size-3.5 shrink-0 translate-y-0.5 transition-transform duration-200 lg:group-hover:translate-x-0.5 lg:group-hover:-translate-y-px"
+                  className="size-3.5 shrink-0 translate-y-0.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-px"
                 />
                 <span className="sr-only">(opens in a new tab)</span>
               </a>

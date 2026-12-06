@@ -1,6 +1,5 @@
-import { ArrowUpRight } from "lucide-react"
 import { TrafficLights } from "@/components/TrafficLights"
-import { dock, links } from "@/content"
+import { dock } from "@/content"
 import type { WindowId } from "@/content/types"
 import type { Desktop } from "@/hooks/useDesktop"
 import { cn } from "@/lib/utils"
@@ -17,20 +16,13 @@ type Props = {
 /**
  * The footer, styled as a small terminal window and run like the macOS Dock: the window in front is
  * highlighted, a closed one turns dashed, and a click bounces the button and brings its window up.
- * Its title bar also carries the résumé.
  */
 export function Dock({ items, desktop, buttonRef }: Props) {
   return (
     <nav id="dock" aria-label="Windows" className="dock">
       <div className="dock-bar">
-        <TrafficLights lit size="sm" />
+        <TrafficLights size="sm" />
         <p className="dock-title">{dock.title}</p>
-        {/* The résumé rides in the title bar so it's one click away from the first frame, whatever window is up. */}
-        <a className="dock-resume" href={links.resume} target="_blank" rel="noopener">
-          résumé
-          <ArrowUpRight aria-hidden="true" strokeWidth={2.75} />
-          <span className="sr-only"> (PDF, opens in a new tab)</span>
-        </a>
       </div>
       <div className="dock-row">
         <span aria-hidden="true" className="dock-prompt">

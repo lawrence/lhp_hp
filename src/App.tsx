@@ -5,6 +5,7 @@ import { AppWindow } from "@/components/AppWindow"
 import { ContactDialog } from "@/components/Contact"
 import { Dock, type DockItem } from "@/components/Dock"
 import { Experience } from "@/components/Experience"
+import { PhotoWindow, usePhotoWindow } from "@/components/PhotoWindow"
 import { Projects } from "@/components/Projects"
 import { ReplayButton, TerminalCard, TerminalOutput } from "@/components/Terminal"
 import { Toaster } from "@/components/ui/sonner"
@@ -82,6 +83,14 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey)
   }, [])
 
+  // The photo window belongs to about: it goes as soon as about leaves, or takes the whole screen.
+  const photo = usePhotoWindow()
+  const aboutHere = desktop.isUp("about") && !desktop.isLeaving("about") && !desktop.isFullscreen("about")
+  const { dismiss: dismissPhoto } = photo
+  useEffect(() => {
+    if (!aboutHere) dismissPhoto()
+  }, [aboutHere, dismissPhoto])
+
   // On a wide screen the terminal stays beside the window, so focus stays in it while you keep typing.
   const openFromShell = (id: WindowId) => desktop.open(id, { focus: !wide })
 
@@ -138,10 +147,13 @@ export default function App() {
                 tone="notes"
                 fit
                 origin={origins.about}
+                className={photo.shown ? "behind" : undefined}
                 bodyClassName="px-5 py-[22px] lg:px-[30px] lg:pt-[26px] lg:pb-[30px]"
               >
-                <About />
+                <About onOpenPhoto={photo.open} photoOpen={photo.shown} />
               </AppWindow>
+
+              <PhotoWindow photo={photo} />
 
               <AppWindow
                 id="experience"

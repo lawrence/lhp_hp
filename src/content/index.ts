@@ -99,6 +99,22 @@ export function formatRange(e: Pick<ExperienceEntry, "start" | "end" | "label">)
   return `${year(e.start)} — ${year(e.end)}`
 }
 
+/** Months in a role, counting both the first and last month the way LinkedIn does; a current role runs through this month. */
+function monthsIn(e: Pick<ExperienceEntry, "start" | "end">): number {
+  const [sy, sm] = e.start.split("-").map(Number)
+  const now = new Date()
+  const [ey, em] = e.end ? e.end.split("-").map(Number) : [now.getFullYear(), now.getMonth() + 1]
+  return Math.max(1, (ey - sy) * 12 + (em - sm) + 1)
+}
+
+/** "4 months", "1.5 years", "5 years": months under a year, then years to the nearest half. */
+export function formatDuration(e: Pick<ExperienceEntry, "start" | "end">): string {
+  const months = monthsIn(e)
+  if (months < 12) return months === 1 ? "1 month" : `${months} months`
+  const years = Math.round((months / 12) * 2) / 2
+  return years === 1 ? "1 year" : `${years} years`
+}
+
 /** Machine-readable range for <time> and screen readers. */
 export function describeRange(e: Pick<ExperienceEntry, "start" | "end">): string {
   return `${month(e.start)} ${year(e.start)} to ${e.end ? `${month(e.end)} ${year(e.end)}` : "present"}`

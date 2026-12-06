@@ -1,5 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#303030"/>
-  <rect x="19" y="12" width="10" height="40" rx="2" fill="#ff87d7"/>
-  <rect x="37" y="20" width="4" height="32" rx="1" fill="#ffffff"/>
+  <!-- a Vice window: #262626 body, #2d2d2d title bar, pink, yellow and mint traffic lights, and a `~ > lhp` prompt -->
+  <rect x="2" y="2" width="60" height="60" rx="7" fill="#262626" stroke="#585858" stroke-width="2"/>
+  <path d="M3 20V9A6 6 0 0 1 9 3H55A6 6 0 0 1 61 9V20Z" fill="#2d2d2d"/>
+  <path d="M3 20H61" stroke="#3a3a3a" stroke-width="2"/>
+  <circle cx="14" cy="11.5" r="4.6" fill="#ff87d7"/>
+  <circle cx="27" cy="11.5" r="4.6" fill="#ffffaf"/>
+  <circle cx="40" cy="11.5" r="4.6" fill="#afffd7"/>
+  <text x="32" y="47" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="-0.4"><tspan fill="#afffd7">~ &gt;</tspan><tspan fill="#ff87d7"> lhp</tspan></text>
 </svg>

@@ -21,6 +21,7 @@ type Props = {
   toolbar?: ReactNode
   /** Sits at the right end of the title bar. */
   action?: ReactNode
+  className?: string
   titleClassName?: string
   bodyClassName?: string
   bodyRef?: Ref<HTMLDivElement>
@@ -39,6 +40,7 @@ export function AppWindow({
   origin,
   toolbar,
   action,
+  className,
   titleClassName,
   bodyClassName,
   bodyRef,
@@ -50,7 +52,7 @@ export function AppWindow({
       id={`win-${id}`}
       tabIndex={-1}
       aria-labelledby={`win-${id}-title`}
-      className={cn("win", fit && "fit", tone, desktop.windowClass(id))}
+      className={cn("win", fit && "fit", tone, desktop.windowClass(id), className)}
       style={style}
     >
       <div className="win-bar">
