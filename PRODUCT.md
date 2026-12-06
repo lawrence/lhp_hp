@@ -31,7 +31,7 @@ It is Lawrence's own: his voice ("(hey! I'm...)", "lawrencepark" as one word, lo
 
 ## Brand Commitments
 
-- Voice: lowercase display copy, "(hey! I'm...)", "lawrencepark", "greater nyc area", "software developer." (current site and 2017 résumé).
+- Voice: lowercase display copy, "(hey! I'm...)", "lawrencepark", "greater nyc area", "software engineer." (the old site and 2017 résumé said "software developer."; changed to match LinkedIn, user, 2026-12-05).
 - Fonts: Helvetica Neue / Helvetica / Arial, the stack the current site and résumé use. User: "use my fonts".
 - Colors: the user's Vice editor theme (`Vice.tmTheme`). User: "use the vice theme for colors".
 - Format and interaction reference: brittanychiang.com. User: "use this simple site ... as an example to upgrade my website in terms of interaction and format". Its layout and interaction patterns and craft bar, never its content, colors or fonts.
