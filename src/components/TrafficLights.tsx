@@ -7,7 +7,7 @@ type Props = {
   onMinimize?: () => void
   onFullscreen?: () => void
   fullscreen?: boolean
-  /** Always lit, for windows that are never in the background (the terminal, the footer). */
+  /** Always lit, in color. Left off, decorative dots stay gray, like a Mac's unavailable window buttons. */
   lit?: boolean
   size?: "md" | "sm"
 }
@@ -30,14 +30,14 @@ const Fullscreen = () => (
 
 /**
  * macOS window buttons in Vice colors: gray in background windows, glyphs on hover, darker while pressed.
- * Without handlers they're plain decoration: lit, but no glyphs and no pressed state.
+ * Without handlers they're plain decoration: no glyphs, no pressed state, and no hover color.
  */
 export function TrafficLights({ label, onClose, onMinimize, onFullscreen, fullscreen, lit, size = "md" }: Props) {
   const cls = cn("lights", size === "sm" && "sm", lit && "lit")
   if (!onClose) {
     return (
       // Decorative dots carry no symbols, so nothing on hover hints at an action they don't have.
-      <span className={cls} aria-hidden="true">
+      <span className={cn(cls, "deco")} aria-hidden="true">
         <span className="dot r" />
         <span className="dot y" />
         <span className="dot g" />

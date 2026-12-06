@@ -27,8 +27,10 @@ export interface Project {
   summary: string
   tags: string[]
   href?: string
-  /** Seed for the editor-minimap thumbnail. */
+  /** Seed for the editor-minimap thumbnail, used when there's no screenshot. */
   thumbSeed: number
+  /** A screenshot of the app, toned to the Vice palette (public/assets/projects). */
+  thumb?: string
 }
 
 /** Everything on the page is a window. "home" is the terminal, a window of its own on phones. */

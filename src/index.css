@@ -294,13 +294,32 @@
     scrollbar-color: #555555 transparent;
   }
 
-  /* the Dock genie: the window funnels down into its footer button, and back up out of it */
+  /*
+    The Dock genie: the window funnels down into its footer button, and back up out of it.
+    Each property is its own two-stop animation with one easing curve, so nothing stalls midway
+    (an eased keyframe list restarts its curve at every stop). Height leads, width and fade follow,
+    and the funnel shape pinches first on the way out and opens last on the way in. The shape
+    starts and ends wide enough to keep the drop shadow, so it never pops. Total lengths match
+    GENIE_OUT_MS and GENIE_IN_MS in useDesktop.ts.
+  */
+  .win.genie-out,
+  .win.genie-in {
+    will-change: transform, scale, opacity, clip-path;
+  }
   .win.genie-out {
     pointer-events: none;
-    animation: genie-out 0.4s cubic-bezier(0.55, 0.05, 0.7, 0.2) forwards;
+    animation:
+      genie-pinch 0.22s cubic-bezier(0.33, 0, 0.3, 1) forwards,
+      genie-squash 0.38s cubic-bezier(0.5, 0, 0.75, 0.6) forwards,
+      genie-narrow 0.38s cubic-bezier(0.7, 0, 0.85, 0.5) forwards,
+      genie-fade 0.38s cubic-bezier(0.7, 0, 0.9, 0.6) forwards;
   }
   .win.genie-in {
-    animation: genie-in 0.46s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+    animation:
+      genie-unsquash 0.44s cubic-bezier(0.2, 0.6, 0.3, 1) both,
+      genie-widen 0.48s cubic-bezier(0.45, 0, 0.2, 1) both,
+      genie-unfade 0.2s cubic-bezier(0.2, 0.6, 0.3, 1) both,
+      genie-unpinch 0.26s cubic-bezier(0.4, 0, 0.2, 1) 0.22s both;
   }
   .win.closing {
     pointer-events: none;
@@ -368,19 +387,19 @@
   }
   .win.on .dot.r,
   .lights.lit .dot.r,
-  .lights:hover .dot.r,
+  .lights:not(.deco):hover .dot.r,
   .lights:focus-within .dot.r {
     background: var(--vice-pink);
   }
   .win.on .dot.y,
   .lights.lit .dot.y,
-  .lights:hover .dot.y,
+  .lights:not(.deco):hover .dot.y,
   .lights:focus-within .dot.y {
     background: var(--vice-yellow);
   }
   .win.on .dot.g,
   .lights.lit .dot.g,
-  .lights:hover .dot.g,
+  .lights:not(.deco):hover .dot.g,
   .lights:focus-within .dot.g {
     background: var(--vice-mint);
   }
@@ -785,6 +804,11 @@
     .entry-plate::before {
       inset: -16px -20px;
     }
+    /* experience rows are padded to the dashed box's size, so the plate covers exactly that box */
+    .entry-plate[data-fill]::before {
+      inset: -1.5px;
+      border-radius: 12px;
+    }
   }
   @media (hover: hover) and (min-width: 1024px) {
     .entry-plate:hover::before {
@@ -823,37 +847,68 @@
     opacity: 0;
   }
 }
-@keyframes genie-out {
-  0% {
-    transform: none;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    opacity: 1;
+/* the genie's moving parts; see .win.genie-out and .win.genie-in */
+@keyframes genie-pinch {
+  from {
+    clip-path: polygon(-80px -80px, calc(100% + 80px) -80px, calc(100% + 80px) calc(100% + 80px), -80px calc(100% + 80px));
   }
-  45% {
-    transform: scale(0.88, 0.7);
-    clip-path: polygon(0 0, 100% 0, 64% 100%, 36% 100%);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(0.05, 0.02);
-    clip-path: polygon(0 0, 100% 0, 55% 100%, 45% 100%);
-    opacity: 0.25;
+  to {
+    clip-path: polygon(0 0, 100% 0, 58% 100%, 42% 100%);
   }
 }
-@keyframes genie-in {
-  0% {
-    transform: scale(0.05, 0.02);
-    clip-path: polygon(0 0, 100% 0, 55% 100%, 45% 100%);
-    opacity: 0.25;
+@keyframes genie-unpinch {
+  from {
+    clip-path: polygon(0 0, 100% 0, 58% 100%, 42% 100%);
   }
-  55% {
-    transform: scale(0.88, 0.78);
-    clip-path: polygon(0 0, 100% 0, 64% 100%, 36% 100%);
+  to {
+    clip-path: polygon(-80px -80px, calc(100% + 80px) -80px, calc(100% + 80px) calc(100% + 80px), -80px calc(100% + 80px));
+  }
+}
+@keyframes genie-squash {
+  from {
+    scale: 1 1;
+  }
+  to {
+    scale: 1 0.02;
+  }
+}
+@keyframes genie-unsquash {
+  from {
+    scale: 1 0.02;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes genie-narrow {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.05);
+  }
+}
+@keyframes genie-widen {
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes genie-fade {
+  from {
     opacity: 1;
   }
-  100% {
-    transform: none;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  to {
+    opacity: 0.2;
+  }
+}
+@keyframes genie-unfade {
+  from {
+    opacity: 0.2;
+  }
+  to {
     opacity: 1;
   }
 }

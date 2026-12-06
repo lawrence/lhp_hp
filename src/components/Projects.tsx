@@ -4,6 +4,11 @@ import { Minimap } from "@/components/Minimap"
 import { TechPills } from "@/components/TechPills"
 import { projects } from "@/content"
 import type { Project } from "@/content/types"
+import { cn } from "@/lib/utils"
+
+/** Shared frame for a project thumbnail, screenshot or minimap. */
+const thumbFrame =
+  "mt-1 aspect-[132/82] w-[72px] max-w-full self-start rounded-md border-[1.5px] border-[#3e3e3e] bg-[#292929] sm:mt-0 sm:w-[132px] sm:rounded-lg lg:group-hover:border-edge"
 
 /** Projects as rows with a minimap thumbnail on the left; hovering lights the card where the pointer sits. */
 export function Projects() {
@@ -43,10 +48,20 @@ function ProjectRow({ project: p }: { project: Project }) {
       onPointerMove={trackGlow}
       className="group entry-plate relative grid grid-cols-[72px_minmax(0,1fr)] gap-x-4 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-x-6"
     >
-      <Minimap
-        seed={p.thumbSeed}
-        className="mt-1 aspect-[132/82] w-[72px] max-w-full self-start rounded-md border-[1.5px] border-[#3e3e3e] bg-[#292929] transition-colors sm:mt-0 sm:w-[132px] sm:rounded-lg lg:group-hover:border-edge"
-      />
+      {p.thumb ? (
+        // A screenshot of the app, gradient-mapped into the Vice palette ahead of time.
+        <img
+          src={p.thumb}
+          alt=""
+          width={528}
+          height={328}
+          loading="lazy"
+          decoding="async"
+          className={cn(thumbFrame, "object-cover transition-[border-color,filter] lg:group-hover:brightness-110")}
+        />
+      ) : (
+        <Minimap seed={p.thumbSeed} className={cn(thumbFrame, "transition-colors")} />
+      )}
       <div className="min-w-0">
         <h3 className="text-base leading-snug font-semibold text-foreground">
           {p.href ? (

@@ -80,7 +80,7 @@ export const about: Segment[][] = [
 export const draftExperience: ExperienceEntry[] = import.meta.env.DEV
   ? [
       {
-        id: "liveintent",
+        id: "liveintent-draft",
         title: "Role from LinkedIn",
         company: "LiveIntent, Inc.",
         start: "2099-01",
@@ -92,7 +92,17 @@ export const draftExperience: ExperienceEntry[] = import.meta.env.DEV
     ]
   : []
 
+// Each role links to the company's site; both Rutgers roles go to the Rutgers CS homepage.
 export const experience: ExperienceEntry[] = [
+  {
+    // Title, company and dates come from LinkedIn; this entry only adds the link.
+    id: "liveintent",
+    title: "Software Engineer",
+    company: "LiveIntent",
+    start: "2022-01",
+    end: null,
+    href: "https://www.liveintent.com",
+  },
   {
     id: "hearst",
     title: "Software Engineer",
@@ -103,6 +113,7 @@ export const experience: ExperienceEntry[] = [
     summary:
       "Monetization Ads Product team, owning ads, subscriptions and GDPR/CCPA privacy across Hearst's 100+ digital brands. Built features and optimizations in the self-hosted ES6 ad stack, cut third-party data pipelines from hours to minutes with PHP, MySQL and AWS, and shipped CMS sponsorships and AMP ad and privacy flows with the API, React and CMS teams.",
     tags: ["PHP", "JavaScript", "AWS", "MySQL", "Docker", "Google Ad Manager"],
+    href: "https://www.hearst.com",
   },
   {
     id: "rutgers-research",
@@ -114,6 +125,7 @@ export const experience: ExperienceEntry[] = [
     summary:
       "Built and shipped mapbR with jQuery, Bootstrap and Mapbox for sharing Mapbox maps as mobile-first pages. Combed CSV and JSON location data in Python to study heavy-traffic daily activity, with Prof. Desheng Zhang and Zhihan Fang.",
     tags: ["Python", "JavaScript", "jQuery", "Mapbox", "Bootstrap"],
+    href: "https://www.cs.rutgers.edu",
   },
   {
     id: "nyc-devops",
@@ -125,6 +137,7 @@ export const experience: ExperienceEntry[] = [
     summary:
       "Monitored and maintained 150+ Azure servers across dev, staging and production. Cut Azure spend about 30% with PowerShell and Azure API reporting, leaner databases and backups, and scheduled shutdowns. Built ERPM password-rotation protocols and closed 250+ tickets across CRM, Azure, MSSQL and SharePoint.",
     tags: ["Azure", "PowerShell", "Python", "MSSQL", "SharePoint", "ERPM"],
+    href: "https://www.nyc.gov/site/housingrecovery/index.page",
   },
   {
     id: "nyc-intern",
@@ -135,6 +148,7 @@ export const experience: ExperienceEntry[] = [
     summary:
       "Built small tools in Python, JavaScript and PowerShell on Keynote, Incapsula and Microsoft monitoring APIs. Built and managed SharePoint and CRM dev sites, and wrote 50+ docs on Azure, PowerShell, CRM, Active Directory and MS SQL.",
     tags: ["Python", "JavaScript", "PowerShell", "SharePoint", "Dynamics CRM"],
+    href: "https://www.nyc.gov/site/housingrecovery/index.page",
   },
   {
     id: "rutgers-hackerspace",
@@ -145,6 +159,7 @@ export const experience: ExperienceEntry[] = [
     summary:
       "Set up and maintained CentOS, Ubuntu and Windows workstations for student research, ran VirtualBox backups and restores, and wrote beginner guides to the hackerspace's tools.",
     tags: ["Linux", "Windows", "VirtualBox"],
+    href: "https://www.cs.rutgers.edu",
   },
 ]
 
@@ -157,6 +172,7 @@ export const projects: Project[] = [
     tags: ["TypeScript", "React", "MapLibre GL", "shadcn/ui"],
     href: "https://mapbr2.lare.me",
     thumbSeed: 13,
+    thumb: "/assets/projects/mapbr2.jpg",
   },
   {
     id: "mapbr",
@@ -165,6 +181,7 @@ export const projects: Project[] = [
     tags: ["JavaScript", "Mapbox GL", "Bootstrap"],
     href: "https://mapbr.lare.me",
     thumbSeed: 7,
+    thumb: "/assets/projects/mapbr.jpg",
   },
   {
     id: "azure-vm-migration",

@@ -16,7 +16,7 @@ export function Experience({ scrollRef }: { scrollRef?: RefObject<HTMLDivElement
 
   return (
     <>
-      <ol ref={listRef} className="relative grid gap-9 pl-[30px]">
+      <ol ref={listRef} className="relative grid gap-9 pl-[30px] lg:gap-3">
         <span aria-hidden="true" className="absolute top-2.5 bottom-2.5 left-[5px] w-0.5 rounded-full bg-line" />
         <m.span
           aria-hidden="true"
@@ -53,8 +53,8 @@ function Node({ dashed = false, boxed = false }: { dashed?: boolean; boxed?: boo
           ? "absolute top-[21px] -left-8 size-3 rounded-full border-2 border-dashed border-vice-lav bg-background"
           : cn(
               "absolute size-3 rounded-full border-2 border-vice-pink bg-background transition-[background-color,scale] duration-200 lg:group-hover:scale-115 lg:group-hover:bg-vice-pink",
-              // inside the dashed box the node sits past its border and padding
-              boxed ? "top-[21px] -left-[31.5px]" : "top-[3px] -left-[30px]",
+              // inside a box (dashed, or the plain one every row gets on desktop) the node sits past its border and padding
+              boxed ? "top-[21px] -left-[31.5px]" : "top-[3px] -left-[30px] lg:top-[21px] lg:-left-[31.5px]",
             )
       }
     />
@@ -62,15 +62,18 @@ function Node({ dashed = false, boxed = false }: { dashed?: boolean; boxed?: boo
 }
 
 function Row({ entry: e }: { entry: ExperienceEntry }) {
-  // The role you're in now sits in a dashed box, the same frame as a draft row.
+  // The role you're in now sits in a dashed box, the same frame as a draft row. On desktop every other
+  // row gets the same box, unseen until hover, so the highlight matches it and keeps clear of the timeline.
   const current = e.end === null
   return (
     <li
       data-boxed={current ? "" : undefined}
+      data-fill={current ? undefined : ""}
       className={cn(
         "group entry-plate relative grid gap-1.5",
-        current &&
-          "rounded-xl border-[1.5px] border-dashed border-vice-gutter px-5 py-[18px] transition-colors duration-200 lg:hover:border-dim",
+        current
+          ? "rounded-xl border-[1.5px] border-dashed border-vice-gutter px-5 py-[18px] transition-colors duration-200 lg:hover:border-dim"
+          : "lg:rounded-xl lg:border-[1.5px] lg:border-transparent lg:px-5 lg:py-[18px]",
       )}
     >
       <Node boxed={current} />
@@ -89,7 +92,27 @@ function Row({ entry: e }: { entry: ExperienceEntry }) {
             {e.title}
           </span>
           <span className="sr-only">, </span>
-          <span className="text-[0.9375rem] font-medium text-vice-lilac">{e.company}</span>
+          <span className="text-[0.9375rem] font-medium text-vice-lilac">
+            {e.href ? (
+              // The link's ::after covers the whole row, so clicking anywhere on it opens the company's site.
+              <a
+                href={e.href}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-baseline gap-1 after:absolute after:-inset-3 lg:after:inset-0"
+              >
+                {e.company}
+                <ArrowUpRight
+                  aria-hidden="true"
+                  strokeWidth={2.25}
+                  className="size-3.5 shrink-0 translate-y-0.5 transition-transform duration-200 lg:group-hover:translate-x-0.5 lg:group-hover:-translate-y-px"
+                />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            ) : (
+              e.company
+            )}
+          </span>
         </span>
       </h3>
       {e.summary && <p className="mt-1 max-w-[60ch] pl-5 text-[0.9375rem]">{e.summary}</p>}

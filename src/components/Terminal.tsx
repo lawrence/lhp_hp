@@ -88,7 +88,8 @@ export function TerminalCard({ term, onOpen }: { term: Terminal; onOpen: (id: Wi
   return (
     <div className="term-card">
       <div className="win-bar h-[38px] shrink-0">
-        <TrafficLights lit />
+        {/* gray: this card can't be closed, minimized or made full screen */}
+        <TrafficLights />
         <p className="win-title font-semibold text-faint">{terminal.title}</p>
         <ReplayButton onClick={term.replay} />
       </div>
