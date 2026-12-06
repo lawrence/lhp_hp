@@ -1,4 +1,4 @@
-import type { ExperienceEntry, Project, Section, Segment } from "./types"
+import type { ExperienceEntry, Project, Segment, WindowDef } from "./types"
 
 /*
   Everything a visitor reads lives here. Facts come from resume17.pdf (2017) and the public
@@ -9,10 +9,11 @@ import type { ExperienceEntry, Project, Section, Segment } from "./types"
 export const identity = {
   greeting: "(hey! I'm...)",
   name: "lawrencepark",
-  role: "software developer.",
+  role: "software engineer.",
   location: "greater nyc area",
-  // DRAFT: one-line pitch drawn from LinkedIn (LiveIntent now, Hearst before).
-  pitch: "Software engineer at LiveIntent. Before that, ads, subscriptions and privacy for Hearst's 100+ digital brands.",
+  // DRAFT: what's going on now (the terminal's `cat now`), from LinkedIn and the mapbr2 repo.
+  pitch:
+    "Software engineer at LiveIntent. On the side I'm rebuilding mapbR, a map project from college, so it can replay a whole day in the city, minute by minute.",
 }
 
 export const links = {
@@ -22,34 +23,51 @@ export const links = {
   email: "12parkL@gmail.com",
 }
 
-export const sections: Section[] = [
-  { id: "about", label: "about" },
-  { id: "experience", label: "experience" },
-  { id: "projects", label: "projects" },
+/*
+  The page is a small desktop: a terminal that prints who Lawrence is, one window at a time,
+  and a footer that works like the macOS Dock.
+*/
+export const terminal = {
+  title: "lawrencepark — ~",
+  // DRAFT: the commands that "print" the card. Each one's output is the identity line beneath it.
+  commands: ["whoami", "cat role", "cat now", "open links"],
+}
+
+export const windows: WindowDef[] = [
+  { id: "about", label: "about", title: "about", kind: "notes" },
+  { id: "experience", label: "experience", title: "experience", kind: "history" },
+  { id: "projects", label: "projects", title: "projects", kind: "files" },
+  { id: "contact", label: "contact", title: "let's talk" },
 ]
 
-// DRAFT: about copy written from LinkedIn and résumé facts.
+export const dock = {
+  title: "sections — ~/lare.me",
+  // DRAFT
+  empty: "(all tucked away. pick a window below.)",
+}
+
+// DRAFT: the opening is Lawrence's own idea from his LinkedIn summary; the rest is LinkedIn and résumé facts.
 export const about: Segment[][] = [
   [
-    "I'm a software engineer in the greater NYC area with a ",
-    { strong: "B.S. in computer science from Rutgers" },
-    ". Since 2022 I've been at ",
-    { strong: "LiveIntent, a Zeta Global Company" },
-    ".",
+    "I like building things that feel like home: you know where everything is, nothing fights you, and you can trust it. That goes for the parts you see and the parts you don't.",
   ],
   [
-    "Before that I spent three and a half years on ",
-    { strong: "Hearst's Monetization Ads Product team" },
-    ", working on the self-hosted ad stack and the subscription and GDPR/CCPA privacy features behind Hearst's 100+ digital brands. I also cut third-party data pipelines from hours to minutes with PHP, MySQL and AWS.",
+    "Right now I'm a software engineer at ",
+    { strong: "LiveIntent" },
+    ". Before that I spent three and a half years at ",
+    { strong: "Hearst" },
+    ", on the team behind ads, subscriptions and privacy for its 100+ magazine sites. I also untangled a set of data pipelines until jobs that took hours ran in minutes.",
   ],
   [
-    "I started on the infrastructure side. At the ",
-    { strong: "NYC Mayor's Office of Housing Recovery Operations" },
-    " I kept 150+ Azure servers healthy for the office handling Hurricane Sandy relief funds, and wrote the PowerShell and Python that cut its cloud bill by about 30%. At Rutgers I built ",
+    "I got my start at the ",
+    { strong: "New York City office handling Hurricane Sandy relief" },
+    ", keeping 150+ Azure servers running and cutting the cloud bill by about 30%.",
+  ],
+  [
+    "I studied computer science at Rutgers, where I built the first ",
     { link: "mapbR", href: "https://mapbr.lare.me" },
-    ", a small tool for sharing Mapbox maps as mobile-friendly pages.",
+    ". I speak English and Korean.",
   ],
-  ["I work in English and Korean."],
 ]
 
 /*

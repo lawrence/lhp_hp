@@ -42,6 +42,7 @@
   --color-vice-gutter: var(--vice-gutter);
   --color-body: var(--body);
   --color-dim: var(--dim);
+  --color-faint: var(--faint);
   --color-line: var(--line);
   --color-edge: var(--edge);
   --color-ink: var(--ink);
@@ -77,6 +78,8 @@
   /* neutrals derived for reading on the charcoal ground */
   --body: #c8c8c8;
   --dim: #a8a8a8;
+  /* the quietest text: title-bar labels and hints. 4.7:1 or better on every surface it sits on */
+  --faint: #9a9a9a;
   --line: #4a4a4a;
   --edge: #5a5a5a;
   --ink: #303030;
@@ -138,45 +141,617 @@
 }
 
 @layer components {
-  /* editor caret after the typed name */
-  .caret {
-    display: inline-block;
-    width: 0.07em;
-    height: 0.8em;
-    margin-left: 0.06em;
-    background: var(--caret, var(--vice-fg));
-    transform: translateY(0.08em);
-    animation: caret-blink 1.1s steps(1) infinite;
+  /* ---- the desktop: terminal card, one window at a time, the Dock-style footer ---- */
+  .desk {
+    box-sizing: border-box;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
   }
-
-  /* résumé-style section heads: the word, then a rule to the edge */
-  .section-head::after {
-    content: "";
+  .desk-main {
     flex: 1;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--line);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  .stage-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 40px;
+    text-align: center;
+    color: var(--faint);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  @media (min-width: 1024px) {
+    .desk {
+      max-width: none;
+      display: grid;
+      grid-template-columns: minmax(0, 460px) minmax(0, 560px);
+      grid-template-rows: minmax(0, 1fr);
+      justify-content: center;
+      column-gap: clamp(40px, 6vw, 112px);
+      padding: clamp(32px, 9.8vh, 88px) 32px 24px;
+    }
+    .desk-side {
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      max-height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    /* When the commands you've typed would push the card past the window, their log scrolls instead. */
+    .desk-side .term-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .desk-main {
+      gap: 24px;
+    }
   }
 
-  /* current-line band that follows the pointer (desktop pointers only) */
-  .line-band {
-    position: fixed;
-    inset: 0 0 auto;
-    height: 30px;
-    margin-top: -15px;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0;
-    background: rgb(255 255 255 / 0.03);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.03),
-      inset 0 -1px 0 rgb(255 255 255 / 0.03);
-    transition:
-      opacity 0.3s ease,
-      transform 0.09s linear;
+  /* a window: title bar, optional toolbar strip, then a body that scrolls on its own */
+  .win {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #585858;
+    border-radius: 12px;
+    background: #262626;
+    box-shadow: 0 22px 50px rgb(0 0 0 / 0.42);
+    overflow: hidden;
   }
-  .line-band[data-live="true"] {
+  .win.notes {
+    background: #2a2a2a;
+  }
+  .win.dialog {
+    background: #2d2d2d;
+  }
+  .win.dialog .win-bar {
+    background: #333333;
+    border-bottom-color: #3e3e3e;
+  }
+  .win.off {
+    display: none;
+  }
+  .win.fit {
+    bottom: auto;
+    max-height: 100%;
+  }
+  .win.fit .win-body {
+    flex: 0 1 auto;
+  }
+  .win:focus {
+    outline: none;
+  }
+  .win:focus-visible {
+    outline: 2px solid var(--vice-cyan);
+    outline-offset: 3px;
+  }
+  .win-bar,
+  .term-card .win-bar {
+    position: relative;
+    flex: none;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px 0 14px;
+    background: #2d2d2d;
+    border-bottom: 1px solid #3a3a3a;
+  }
+  .win-title {
+    position: absolute;
+    inset: 0 0 auto;
+    margin: 0;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 36px;
+    color: var(--vice-ice);
+    pointer-events: none;
+  }
+  .term-card .win-title {
+    line-height: 38px;
+    font-size: 12.5px;
+  }
+  .win-tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 32px;
+    padding: 0 18px;
+    border-bottom: 1px solid #333333;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .win-body {
+    position: relative; /* the scroll container Motion measures the timeline against */
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    isolation: isolate;
+    scrollbar-width: thin;
+    scrollbar-color: #555555 transparent;
+  }
+
+  /* the Dock genie: the window funnels down into its footer button, and back up out of it */
+  .win.genie-out {
+    pointer-events: none;
+    animation: genie-out 0.4s cubic-bezier(0.55, 0.05, 0.7, 0.2) forwards;
+  }
+  .win.genie-in {
+    animation: genie-in 0.46s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  }
+  .win.closing {
+    pointer-events: none;
+    animation: win-close 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+  .win.fs {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    animation: win-fullscreen 0.42s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  .win.fs .win-body {
+    flex: 1 1 auto;
+    padding-left: max(30px, calc(50% - 420px));
+    padding-right: max(30px, calc(50% - 420px));
+  }
+
+  /* macOS window buttons in Vice colors: gray in background windows, glyphs on hover, darker while pressed */
+  .lights {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lights .dot {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #4b4b4b;
+    box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    appearance: none;
+    transition:
+      background-color 0.15s ease,
+      filter 0.1s ease;
+  }
+  /* a bigger hit area than the dot itself, without overlapping the neighbours */
+  .lights button.dot::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+  }
+  .lights .glyph {
+    display: block;
+    width: 7px;
+    height: 7px;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+  .lights:hover .glyph,
+  .lights:focus-within .glyph {
     opacity: 1;
+  }
+  .lights button.dot:active {
+    filter: brightness(0.72);
+  }
+  .win.on .dot.r,
+  .lights.lit .dot.r,
+  .lights:hover .dot.r,
+  .lights:focus-within .dot.r {
+    background: var(--vice-pink);
+  }
+  .win.on .dot.y,
+  .lights.lit .dot.y,
+  .lights:hover .dot.y,
+  .lights:focus-within .dot.y {
+    background: var(--vice-yellow);
+  }
+  .win.on .dot.g,
+  .lights.lit .dot.g,
+  .lights:hover .dot.g,
+  .lights:focus-within .dot.g {
+    background: var(--vice-mint);
+  }
+  .lights.sm {
+    gap: 6px;
+  }
+  .lights.sm .dot {
+    width: 8px;
+    height: 8px;
+  }
+  .lights.sm .glyph {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .lights {
+      gap: 12px;
+    }
+  }
+
+  /* the terminal */
+  .term-card {
+    border: 1px solid #474747;
+    border-radius: 12px;
+    background: #262626;
+    box-shadow: 0 22px 50px rgb(0 0 0 / 0.38);
+    overflow: hidden;
+  }
+  .term-cmd {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--body);
+  }
+  .term-out {
+    transition: opacity 0.35s ease;
+  }
+  .term-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    margin-left: 1px;
+    background: var(--vice-fg);
+    vertical-align: -3px;
+  }
+  .term-cursor.blink {
+    animation: blink 1.1s steps(1) infinite;
+  }
+  .term-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--vice-cyan);
+    text-decoration: underline;
+    text-decoration-color: rgb(135 255 255 / 0.35);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      text-decoration-color 0.2s ease;
+  }
+  .term-link:hover {
+    color: var(--vice-fg);
+    text-decoration-color: var(--vice-magenta);
+  }
+  .term-replay {
+    position: relative;
+    margin-left: auto;
+    padding: 4px 6px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--faint);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .term-replay:hover {
+    color: var(--vice-fg);
+  }
+  /* the prompt you can type into, and what it prints back */
+  /* On a phone the terminal window's own body scrolls; beside the windows, the log scrolls by itself. */
+  .desk-side .term-log {
+    max-height: 11.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .term-entry {
+    padding-bottom: 8px;
+  }
+  .term-reply {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--body);
+    overflow-wrap: anywhere;
+  }
+  .term-ls {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--vice-cyan);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: text-decoration-color 0.2s ease;
+  }
+  .term-ls:hover {
+    text-decoration-color: var(--vice-magenta);
+  }
+  .term-prompt {
+    display: flex;
+    align-items: center;
+    gap: 0.28em;
+    transition: box-shadow 0.2s ease;
+  }
+  .term-prompt:focus-within {
+    box-shadow: 0 1.5px 0 rgb(135 255 255 / 0.45);
+  }
+  .term-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    font: inherit;
+    color: var(--vice-fg);
+    caret-color: var(--vice-pink);
+  }
+  .term-input::placeholder {
+    color: var(--dim);
+    font-weight: 500;
+    opacity: 1;
+  }
+  /* Empty, the block cursor stands in for the caret; the first key you type replaces it. */
+  .term-input:placeholder-shown {
+    padding-left: 13px;
+    caret-color: transparent;
+  }
+  .term-input + .term-cursor {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    margin: 0;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+  .term-input:not(:placeholder-shown) + .term-cursor {
+    display: none;
+  }
+  .term-input:focus + .term-cursor {
+    background: var(--vice-pink);
+  }
+  @media (pointer: coarse) {
+    .term-prompt {
+      min-height: 44px;
+    }
+    /* 16px keeps iOS from zooming in on focus */
+    .term-input {
+      font-size: 16px;
+    }
+    .term-input::placeholder {
+      font-size: 13px;
+    }
+    .term-ls {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .term-cmd {
+      font-size: 13.5px;
+    }
+    .term-cursor {
+      height: 16px;
+    }
+    .term-reply {
+      font-size: 13.5px;
+    }
+    .term-link {
+      min-height: 0;
+      line-height: 1.6;
+    }
+  }
+
+  /* the footer, run like the macOS Dock */
+  /* first stop for the keyboard; hidden until it has focus */
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 60;
+    padding: 9px 14px;
+    border: 1.5px solid var(--vice-cyan);
+    border-radius: 8px;
+    background: #2d2d2d;
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--vice-cyan);
+    text-decoration: none;
+    /* far enough up that its shadow stays off screen too */
+    translate: 0 calc(-100% - 64px);
+  }
+  .skip-link:focus {
+    translate: none;
+    outline: none;
+  }
+  .dock {
+    flex: none;
+    border: 1px solid #474747;
+    border-radius: 12px;
+    background: #262626;
+    box-shadow: 0 14px 36px rgb(0 0 0 / 0.45);
+    overflow: hidden;
+  }
+  .dock-bar {
+    position: relative;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    background: #2d2d2d;
+    border-bottom: 1px solid #3a3a3a;
+  }
+  .dock-title {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--faint);
+    pointer-events: none;
+  }
+  .dock-resume {
+    position: relative;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 18px;
+    padding: 0 6px 0 8px;
+    border: 1px solid rgb(135 255 255 / 0.4);
+    border-radius: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--vice-cyan);
+    text-decoration: none;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+  /* the whole height of the title bar is the target */
+  .dock-resume::before {
+    content: "";
+    position: absolute;
+    inset: -3px -6px;
+  }
+  .dock-resume svg {
+    width: 11px;
+    height: 11px;
+    transition: translate 0.2s ease;
+  }
+  .dock-resume:hover {
+    border-color: var(--vice-cyan);
+    background: rgb(135 255 255 / 0.08);
+  }
+  .dock-resume:hover svg {
+    translate: 1px -1px;
+  }
+  .dock-resume:focus-visible {
+    outline-offset: 1px;
+  }
+  .dock-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 6px 6px 10px;
+  }
+  .dock-prompt {
+    flex: none;
+    margin-right: 2px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--body);
+  }
+  .dock-btn {
+    position: relative;
+    flex: 1 1 auto;
+    height: 44px;
+    padding: 0 6px;
+    border: 1.5px solid var(--edge);
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--vice-fg);
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.12s ease,
+      filter 0.12s ease;
+  }
+  .dock-btn.home {
+    flex: 0 0 40px;
+    font-size: 16px;
+  }
+  .dock-btn:hover {
+    border-color: var(--vice-fg);
+  }
+  .dock-btn.on {
+    border-color: var(--vice-cyan);
+    background: rgb(135 255 255 / 0.08);
+    color: var(--vice-cyan);
+  }
+  .dock-btn.shut {
+    border-style: dashed;
+    color: var(--dim);
+  }
+  .dock-btn:active {
+    transform: scale(0.94);
+    filter: brightness(0.8);
+  }
+  .dock-btn.bounce {
+    animation: dock-bounce 0.62s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  @media (min-width: 640px) {
+    .dock-row {
+      gap: 8px;
+      padding: 8px 10px 8px 14px;
+    }
+    .dock-bar {
+      height: 26px;
+    }
+    .dock-title {
+      line-height: 26px;
+      font-size: 11.5px;
+    }
+    .dock-resume {
+      height: 19px;
+      font-size: 12px;
+    }
+    .dock-prompt {
+      margin-right: 4px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .dock-btn {
+      flex: 1 1 0;
+      height: 42px;
+      font-size: 14px;
+    }
   }
 
   /* hover plate behind an entry: raised tint and an outline */
@@ -226,17 +801,84 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .caret {
+    .term-cursor.blink,
+    .win.genie-out,
+    .win.genie-in,
+    .win.closing,
+    .win.fs,
+    .dock-btn.bounce {
       animation: none;
     }
-    .line-band {
-      display: none;
+    .dock-btn:active {
+      transform: none;
+    }
+    .term-out {
+      transition: none;
     }
   }
 }
 
-@keyframes caret-blink {
+@keyframes blink {
   50% {
     opacity: 0;
+  }
+}
+@keyframes genie-out {
+  0% {
+    transform: none;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(0.88, 0.7);
+    clip-path: polygon(0 0, 100% 0, 64% 100%, 36% 100%);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.05, 0.02);
+    clip-path: polygon(0 0, 100% 0, 55% 100%, 45% 100%);
+    opacity: 0.25;
+  }
+}
+@keyframes genie-in {
+  0% {
+    transform: scale(0.05, 0.02);
+    clip-path: polygon(0 0, 100% 0, 55% 100%, 45% 100%);
+    opacity: 0.25;
+  }
+  55% {
+    transform: scale(0.88, 0.78);
+    clip-path: polygon(0 0, 100% 0, 64% 100%, 36% 100%);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    opacity: 1;
+  }
+}
+@keyframes win-close {
+  to {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+}
+@keyframes win-fullscreen {
+  from {
+    transform: scale(0.55);
+    opacity: 0.3;
+  }
+}
+@keyframes dock-bounce {
+  0%,
+  52%,
+  100% {
+    transform: translateY(0);
+  }
+  28% {
+    transform: translateY(-6px);
+  }
+  72% {
+    transform: translateY(-2.5px);
   }
 }

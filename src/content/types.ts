@@ -31,9 +31,16 @@ export interface Project {
   thumbSeed: number
 }
 
-export interface Section {
-  id: "about" | "experience" | "projects"
+/** Everything on the page is a window. "home" is the terminal, a window of its own on phones. */
+export type WindowId = "home" | "about" | "experience" | "projects" | "contact"
+
+export interface WindowDef {
+  id: Exclude<WindowId, "home">
+  /** Footer (dock) button label. */
   label: string
+  /** Title-bar name, plus an optional kind after the dash ("about — notes"). */
+  title: string
+  kind?: string
 }
 
 /* Shape written by scripts/import-linkedin.mjs from LinkedIn's "Get a copy of your data" export. */

@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { useRef, type RefObject } from "react"
 import { m, useScroll, useSpring } from "motion/react"
 import { ArrowUpRight, ChevronRight } from "lucide-react"
 import { TechPills } from "@/components/TechPills"
@@ -8,9 +8,10 @@ import type { ExperienceEntry } from "@/content/types"
 import { cn } from "@/lib/utils"
 
 /** Experience as a commit log: a rule with a node per role that fills pink as you read down it. */
-export function Experience() {
+export function Experience({ scrollRef }: { scrollRef?: RefObject<HTMLDivElement | null> }) {
   const listRef = useRef<HTMLOListElement>(null)
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 65%", "end 65%"] })
+  // The rule fills pink as you scroll the window it lives in.
+  const { scrollYProgress } = useScroll({ container: scrollRef, target: listRef, offset: ["start 65%", "end end"] })
   const fill = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 })
 
   return (
