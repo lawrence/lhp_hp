@@ -1,4 +1,4 @@
-import { PORTRAIT_BUTTON_ID } from "@/components/PhotoWindow"
+import { PORTRAIT_BUTTON_ID, preloadPortrait } from "@/components/PhotoWindow"
 import { about, portrait } from "@/content"
 import type { Segment } from "@/content/types"
 
@@ -18,14 +18,6 @@ function Run({ seg }: { seg: Segment }) {
   )
 }
 
-/** Starts fetching the full photo as soon as the pointer or focus reaches the thumbnail, so it's there when the window opens. */
-let preloaded = false
-const preload = () => {
-  if (preloaded) return
-  preloaded = true
-  new Image().src = portrait.full
-}
-
 export function About({ onOpenPhoto, photoOpen }: { onOpenPhoto: () => void; photoOpen: boolean }) {
   return (
     // flow-root keeps the floated photo inside the window, and the text wraps around it
@@ -37,8 +29,8 @@ export function About({ onOpenPhoto, photoOpen }: { onOpenPhoto: () => void; pho
         aria-haspopup="dialog"
         aria-expanded={photoOpen}
         onClick={onOpenPhoto}
-        onPointerEnter={preload}
-        onFocus={preload}
+        onPointerEnter={preloadPortrait}
+        onFocus={preloadPortrait}
         className="group/photo float-left mt-1 mr-5 mb-2 size-[88px] cursor-zoom-in overflow-hidden rounded-lg border-[1.5px] border-[#3e3e3e] bg-[#292929] transition-colors duration-200 hover:border-dim lg:size-[112px]"
       >
         <img

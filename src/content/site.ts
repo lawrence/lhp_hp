@@ -24,13 +24,17 @@ export const links = {
 }
 
 /*
-  The page is a small desktop: a terminal that prints who Lawrence is, one window at a time,
-  and a footer that works like the macOS Dock.
+  The page is a small desktop: a terminal that prints who Lawrence is, windows that open one at a
+  time and can be moved, and a footer that works like the macOS Dock.
 */
 export const terminal = {
   title: "lawrencepark — ~",
   // DRAFT: the commands that "print" the card. Each one's output is the identity line beneath it.
   commands: ["whoami", "cat role", "cat now", "open links"],
+  // DRAFT: printed above the first command for a returning visitor. {when} is "today at 9:02 am" or "tue dec 22 at 4:10 pm".
+  lastLogin: "last login: {when}.",
+  // DRAFT: added when the last visit was on an earlier day.
+  welcomeBack: "welcome back.",
 }
 
 export const windows: WindowDef[] = [
@@ -44,6 +48,9 @@ export const dock = {
   title: "sections — ~/lare.me",
   // DRAFT
   empty: "(all tucked away. pick a window below.)",
+  // Read out by screen readers on a window's title-bar button (wide screens). The keys are in AppWindow.
+  moveHint:
+    "Arrow keys move this window. Shift with the left or right arrow tiles it to that side of the screen. Enter fills the screen. Home puts it back.",
 }
 
 /**
@@ -221,6 +228,41 @@ export const projects: Project[] = [
 export const contact = {
   heading: "let's talk",
   body: "Email is the fastest way to reach me. The résumé has the full history.",
+  // DRAFT: the time in New York right now. {time} is "2:14 pm".
+  clock: "it's {time} for me in nyc.",
+  // DRAFT: added between 11 pm and 7 am New York time.
+  clockLate: "email keeps till morning.",
+}
+
+// DRAFT: what the terminal's `sky` command says. The page's background is the light over New York at
+// this minute (lib/sky.ts); the command reads it out, and shows another time of day on request.
+export const sky = {
+  help: "the light over nyc right now",
+  // {time} is "2:14 pm"; {sun} is "17° up", "on the horizon" or "6° below the horizon"; {next} is "sunset is at 4:34 pm".
+  now: "it's {time} in nyc. the sun is {sun}, and {next}.",
+  hint: "try sky sunrise, noon, sunset or night.",
+  // {when} is the word typed ("sunset"); {time} is that moment today.
+  preview: "showing nyc at {when} ({time}).",
+  undo: "sky now puts it back.",
+  back: "back to nyc right now.",
+  unknown: "sky takes sunrise, noon, sunset, night or now.",
+}
+
+// DRAFT: what the terminal says at an address that isn't here. GitHub Pages serves 404.html for those.
+export const notFound = {
+  title: "not found · lawrencepark",
+  heading: "page not found",
+  error: "cd: no such file or directory:",
+  suggest: "did you mean",
+}
+
+// DRAFT: what the browser console says to anyone who opens it. hire() opens let's talk, like `sudo hire`.
+export const consoleHello = {
+  greeting: "(hey! you opened the console.)",
+  stack: "this site is react, typescript and tailwind, colored with vice.",
+  code: "the code lives at",
+  hire: ["in a hurry? run ", "hire()", " and let's talk opens."],
+  granted: "permission granted. opening let's talk.",
 }
 
 export const palette = ["#ff87d7", "#ffafd7", "#d7afff", "#afafd7", "#87ffff", "#afffff", "#afffd7", "#00ffaf", "#ffffaf"]

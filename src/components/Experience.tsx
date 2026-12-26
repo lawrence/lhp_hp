@@ -64,6 +64,7 @@ function Row({ entry: e }: { entry: ExperienceEntry }) {
   const current = e.end === null
   return (
     <li
+      id={`role-${e.id}`}
       data-boxed={current ? "" : undefined}
       data-fill={current ? undefined : ""}
       className={cn(

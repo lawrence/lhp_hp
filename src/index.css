@@ -141,7 +141,94 @@
 }
 
 @layer components {
-  /* ---- the desktop: terminal card, one window at a time, the Dock-style footer ---- */
+  /* ---- the sky over New York, behind everything (components/Sky): a painted canvas, then the skyline ---- */
+  .sky {
+    position: fixed;
+    inset: 0;
+    /* under the page's content, over the charcoal the body paints */
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    /* 0 by day, 1 once it's dark; lib/sky keeps it in step with the sun */
+    --night: 0;
+  }
+  .sky canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .skyline {
+    position: absolute;
+    bottom: 0;
+    display: block;
+    /* As wide as the screen, so the landmarks keep their places beside the terminal card and the
+       windows (see Skyline). Past 2000px it stops growing and stays centered, which keeps them there. */
+    left: 50%;
+    translate: -50% 0;
+    width: min(100%, 2000px);
+    height: auto;
+    /* the waterline and the bridge's deck run on past the edges of the drawing */
+    overflow: visible;
+    fill: #242424;
+    /* the ground the city stands on; it only has a height where the dock covers the bottom of the screen (below) */
+    border-bottom: 0 solid #242424;
+  }
+  @media (max-width: 1023.98px) {
+    /* The dock fills the bottom of a phone, so the city stands on the line of the dock's top edge
+       instead, on dark ground that runs down behind it. --dock-clear is where the stage ends (App). */
+    .skyline {
+      border-bottom-width: max(0px, calc(var(--dock-clear, 110px) - 14px));
+    }
+  }
+  @media (max-width: 599.98px) {
+    /* too small to read at a phone's width, so a phone gets the west end at a readable size: the statue to the Chrysler Building */
+    .skyline {
+      left: 0;
+      translate: none;
+      width: 267vw;
+    }
+  }
+  /* the row behind is fainter, the way distance fades a city */
+  .skyline .far {
+    opacity: 0.6;
+  }
+  .skyline .wire {
+    fill: none;
+    stroke: #242424;
+  }
+  /* the lights come up as night falls */
+  .skyline .lit {
+    fill: var(--vice-yellow);
+    opacity: calc(var(--night) * var(--o, 1));
+  }
+  .skyline .lit.cool {
+    fill: var(--vice-ice);
+  }
+  .skyline .lit.crown {
+    fill: var(--vice-pink);
+  }
+  .skyline .lit.warn {
+    fill: var(--vice-red);
+  }
+  .skyline .beacon {
+    fill: var(--vice-ice);
+    opacity: var(--night);
+    animation: sky-beacon 2.8s ease-in-out infinite;
+  }
+  @keyframes sky-beacon {
+    50% {
+      opacity: calc(var(--night) * 0.2);
+    }
+  }
+  /* anyone who asked for more contrast gets the plain charcoal back */
+  @media (prefers-contrast: more), (forced-colors: active) {
+    .sky {
+      display: none;
+    }
+  }
+
+  /* ---- the desktop: terminal card, the windows, the Dock-style footer ---- */
   .desk {
     box-sizing: border-box;
     height: 100dvh;
@@ -171,11 +258,101 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 40px;
+    /* the files sit in the right corner (below), so the line centers in what's left */
+    padding: 0 112px 0 16px;
     text-align: center;
-    color: var(--faint);
+    /* this line sits on the sky itself, which is at its brightest at sunset: the body gray keeps 6:1 there, the faint one wouldn't */
+    color: var(--body);
     font-size: 14px;
     font-weight: 500;
+  }
+  /* the bare desktop's files: an icon over a name, in a column down the right corner like a Mac's */
+  .desk-files {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    display: grid;
+    gap: 6px;
+    animation: desk-files-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .desk-file {
+    width: 100px;
+    display: grid;
+    justify-items: center;
+    gap: 7px;
+    padding: 9px 2px 7px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    color: var(--vice-fg);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .desk-file:active {
+    background: rgb(255 255 255 / 0.09);
+  }
+  .desk-art {
+    position: relative;
+    height: 54px;
+    display: grid;
+    place-items: center;
+  }
+  .desk-name {
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  /* picked, the name takes the selection color the way Finder's does */
+  .desk-file:active .desk-name,
+  .desk-file:focus-visible .desk-name,
+  .desk-file[aria-expanded="true"] .desk-name {
+    background: var(--vice-cyan);
+    color: var(--ink);
+    text-shadow: none;
+  }
+  .desk-photo {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border: 2.5px solid #ededed;
+    border-radius: 3px;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.45);
+  }
+  .desk-shot {
+    width: 68px;
+    height: 46px;
+    object-fit: cover;
+    border: 1.5px solid #878787;
+    border-radius: 6px;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.4);
+  }
+  .desk-alias {
+    position: absolute;
+    left: -6px;
+    bottom: -2px;
+    width: 19px;
+    height: 19px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid #878787;
+    border-radius: 6px;
+    background: #262626;
+    color: var(--vice-cyan);
+  }
+  @media (hover: hover) {
+    .desk-file:hover {
+      background: rgb(255 255 255 / 0.06);
+    }
   }
   @media (min-width: 1024px) {
     .desk {
@@ -218,6 +395,9 @@
     background: #262626;
     box-shadow: 0 22px 50px rgb(0 0 0 / 0.42);
     overflow: hidden;
+    /* The genie shrinks into this window's footer button: --dock-x/y is the button, from the stage's
+       corner (App.tsx), and --at-x/y is how far a moved window sits from that corner (windowDesk.ts). */
+    transform-origin: calc(var(--dock-x, 50%) - var(--at-x, 0px)) calc(var(--dock-y, 50%) - var(--at-y, 0px));
   }
   .win.notes {
     background: #2a2a2a;
@@ -325,13 +505,20 @@
     pointer-events: none;
     animation: win-close 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
   }
+  /* Full screen outranks where a moved window was put: that's written inline, hence the !important. */
   .win.fs {
     position: fixed;
-    inset: 0;
+    inset: 0 !important;
     z-index: 100;
-    max-height: none;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    translate: none !important;
+    rotate: none !important;
     border: 0;
     border-radius: 0;
+    /* it grows out of wherever the window was (markFullscreenOrigin) */
+    transform-origin: var(--fs-x, 50%) var(--fs-y, 50%);
     animation: win-fullscreen 0.42s cubic-bezier(0.2, 0.8, 0.25, 1);
   }
   .win.fs .win-body {
@@ -350,12 +537,25 @@
     /* on phones, below the thumbnail so you can still see where it came from */
     top: 160px;
     right: 12px;
-    z-index: 2;
+    /* over every window, under the dock */
+    z-index: 40;
     width: min(320px, calc(100% - 48px));
+    /* it opens over about, and about may have been moved (PhotoWindow.tsx) */
+    translate: var(--host-x, 0px) var(--host-y, 0px);
+    /* its zoom is aimed from its own middle, not at a footer button */
+    transform-origin: 50% 50%;
   }
   .win.photo.parked {
     visibility: hidden;
     pointer-events: none;
+  }
+  /* opened from its file on the desktop: on a phone it spans the stage like the other windows, so no
+     file is left half showing behind it; on a wide screen it sits on the left, clear of the files */
+  .win.photo.from-desktop:not(.fs) {
+    top: 0;
+    right: 0;
+    left: 0;
+    width: auto;
   }
   .win.photo .win-body {
     flex: none;
@@ -377,8 +577,6 @@
     animation: photo-zoom-out 0.26s cubic-bezier(0.4, 0, 0.7, 0.4) forwards;
   }
   .win.photo.fs {
-    inset: 0;
-    width: auto;
     z-index: 100;
   }
   .win.photo.fs .win-body {
@@ -406,6 +604,72 @@
     .win.photo {
       top: 56px;
       right: 28px;
+    }
+    .win.photo.from-desktop:not(.fs) {
+      top: 56px;
+      right: auto;
+      left: 28px;
+      width: min(320px, calc(100% - 48px));
+    }
+  }
+
+  /*
+    Wide screens: a window can be picked up by its title bar, thrown, and tiled against a side of the
+    screen. lib/windowDesk.ts moves it, writing translate, rotate, width and height inline every frame;
+    these rules are the look of a window in each state it reports.
+  */
+  .win-grip {
+    display: inline-block;
+    height: 24px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font: inherit;
+    line-height: 24px;
+    color: inherit;
+    appearance: none;
+  }
+  .win-ghost {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 38;
+    border: 1.5px dashed rgb(135 255 255 / 0.55);
+    border-radius: 12px;
+    background: rgb(135 255 255 / 0.06);
+    pointer-events: none;
+  }
+  @media (min-width: 1024px) {
+    .stage .win .win-bar {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .stage .win.fs .win-bar {
+      cursor: default;
+    }
+    .stage .win {
+      transition: box-shadow 0.25s ease;
+    }
+    /* in the hand: lifted off the desktop, over the other windows and the outline of where it would tile */
+    .win[data-held] {
+      z-index: 41 !important;
+      box-shadow: 0 36px 80px rgb(0 0 0 / 0.58);
+    }
+    .win[data-held] .win-bar {
+      cursor: grabbing;
+    }
+    /* it leans from the middle of its title bar, where it's held */
+    .win[data-moving] {
+      transform-origin: 50% 18px;
+      will-change: translate, rotate;
+    }
+    /* a press or a tab into the terminal card brings it over any window dropped on it */
+    .desk-side.front {
+      position: relative;
+      z-index: 30;
     }
   }
 
@@ -505,6 +769,15 @@
   .term-out {
     transition: opacity 0.35s ease;
   }
+  /* "last login: ..." above the first command, the way a real terminal opens */
+  .term-last {
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 18px;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
   .term-cursor {
     display: inline-block;
     width: 8px;
@@ -590,6 +863,47 @@
   .term-ls:hover {
     text-decoration-color: var(--vice-magenta);
   }
+  /* `git log`: one role per line, the pink star standing where the experience timeline has its node */
+  .term-git {
+    display: grid;
+  }
+  .term-commit {
+    display: grid;
+    grid-template-columns: 9px auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    animation: commit-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .term-commit-msg {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s ease;
+  }
+  .term-commit:hover .term-commit-msg,
+  .term-commit:focus-visible .term-commit-msg {
+    text-decoration-color: var(--vice-magenta);
+  }
+  /* Beside the windows the log is short, so each commit keeps to one line, like --oneline: the tail
+     of a long company name gives way and the length stays. In a phone's terminal window they wrap. */
+  .desk-side .term-commit-line {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+  }
+  .desk-side .term-commit-msg {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
   .term-prompt {
     display: flex;
     align-items: center;
@@ -650,6 +964,9 @@
       align-items: center;
       min-height: 32px;
     }
+    .term-commit {
+      padding: 6px 0;
+    }
   }
   @media (min-width: 1024px) {
     .term-cmd {
@@ -692,6 +1009,9 @@
   }
   .dock {
     flex: none;
+    /* always on top: a window dragged down goes behind it, never over it */
+    position: relative;
+    z-index: 50;
     border: 1px solid #474747;
     border-radius: 12px;
     background: #262626;
@@ -763,6 +1083,20 @@
     background: rgb(135 255 255 / 0.08);
     color: var(--vice-cyan);
   }
+  /* up, but behind the window in front: the dot the Dock puts under an open app */
+  .dock-btn.open {
+    border-color: #7d7d7d;
+  }
+  .dock-btn.open::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: calc(50% - 2px);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--vice-cyan);
+  }
   .dock-btn.shut {
     border-style: dashed;
     color: var(--dim);
@@ -824,6 +1158,11 @@
     border-color: transparent;
   }
 
+  /* a role opened from `git log` lights up for a moment in the timeline's pink, so the eye lands on it */
+  .entry-plate[data-flash]::before {
+    animation: role-flash 1.5s ease-out;
+  }
+
   /* keyboard focus inside an entry gets the same plate the pointer does */
   .entry-plate:has(:focus-visible)::before {
     background: var(--raise);
@@ -865,8 +1204,17 @@
     .win.fs,
     .win.photo.zoom-in,
     .win.photo.zoom-out,
-    .dock-btn.bounce {
+    .dock-btn.bounce,
+    .desk-files,
+    .term-commit,
+    .skyline .beacon {
       animation: none;
+    }
+    /* no fade: the role just stays raised until the flash is over */
+    .entry-plate[data-flash]::before {
+      animation: none;
+      background: var(--raise);
+      border-color: #4f4f4f;
     }
     .dock-btn:active {
       transform: none;
@@ -880,6 +1228,24 @@
 @keyframes blink {
   50% {
     opacity: 0;
+  }
+}
+@keyframes desk-files-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes commit-in {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+}
+@keyframes role-flash {
+  from,
+  30% {
+    background-color: rgb(255 135 215 / 0.13);
+    border-color: rgb(255 135 215 / 0.5);
   }
 }
 /* the genie's moving parts; see .win.genie-out and .win.genie-in */

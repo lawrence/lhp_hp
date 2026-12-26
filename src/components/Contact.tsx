@@ -1,14 +1,53 @@
+import { useEffect, useState } from "react"
 import { ArrowUpRight, Copy } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { contact, links, palette } from "@/content"
 import { copyEmail } from "@/lib/copyEmail"
 import { cn } from "@/lib/utils"
 
+const NEW_YORK = "America/New_York"
+const TIME = new Intl.DateTimeFormat("en-US", { timeZone: NEW_YORK, hour: "numeric", minute: "2-digit" })
+const HOUR = new Intl.DateTimeFormat("en-US", { timeZone: NEW_YORK, hour: "numeric", hourCycle: "h23" })
+
+/**
+ * What time it is for Lawrence, live, so someone choosing between an email now and a call later has
+ * the answer in front of them. Worked out from New York's time zone, so it's right wherever the visitor is.
+ */
+function LocalTime() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const tick = () => {
+      if (!document.hidden) setNow(new Date())
+    }
+    const timer = window.setInterval(tick, 20_000)
+    document.addEventListener("visibilitychange", tick)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener("visibilitychange", tick)
+    }
+  }, [])
+
+  const hour = Number(HOUR.format(now))
+  const late = hour >= 23 || hour < 7
+  const [before, after] = contact.clock.split("{time}")
+  return (
+    <p className="mt-3 text-[15px] leading-normal text-dim tabular-nums">
+      {before}
+      <time dateTime={now.toISOString()} className="font-semibold text-vice-mint">
+        {TIME.format(now).toLowerCase()}
+      </time>
+      {after}
+      {late && ` ${contact.clockLate}`}
+    </p>
+  )
+}
+
 /** The let's talk dialog: one line, then the three ways to reach Lawrence. Copying the email is the main one. */
 export function ContactDialog() {
   return (
     <>
       <p className="max-w-[30ch] text-[19px] leading-normal text-foreground lg:text-xl">{contact.body}</p>
+      <LocalTime />
       <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
         <Button
           variant="vice"

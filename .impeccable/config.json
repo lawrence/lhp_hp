@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "createdAt": "2026-12-25T07:01:57.679Z",
+        "reason": "user confirmed: PRODUCT.md brand commitment, 'use my fonts' (Helvetica Neue / Helvetica / Arial, the stack the site and résumé use)"
+      }
+    ]
+  }
+}
